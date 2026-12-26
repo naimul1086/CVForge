@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CVForge — Professional Resume Builder</title>
+<meta name="description" content="Build, check and download resumes for software and other jobs. Data stays in your browser.">
+<link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+<meta name="author" content="Naimul Islam">
+<meta name="theme-color" content="#3b2bb8">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/polish.css">
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/brand.css">
+</head>
+<body>
+<header>
+<h1>CVForge</h1>
+<select id="prof" aria-label="Resume profile"></select><input id="pname" aria-label="Profile name" style="width:11em"><button id="newp">Duplicate profile</button><button id="delp">Delete profile</button><select id="tpl" aria-label="Template"><option value="classic">Classic Professional (ATS)</option><option value="compact">Technical Compact (ATS)</option><option value="executive">Executive Serif (ATS)</option><option value="graduate">Graduate Centered (ATS)</option><option value="minimal">Modern Minimal (ATS)</option><option value="visual">Modern Two-Column (visual)</option></select>
+<details><summary>Export and backup</summary><button class="on" id="pdf">Download PDF</button><button class="on" id="docx">Download DOCX</button><button class="on" id="tex">LaTeX: exact layout</button><button id="texedit">LaTeX: editable</button><button class="on" id="html">Download HTML</button><button class="on" id="txt">Download TXT</button><button id="bak">Back up JSON</button></details><button id="imp">Restore JSON</button><input id="file" type="file" accept=".json" hidden><button id="check">Check resume</button><button id="theme">Change theme</button>
+<button id="reset">Restore sample</button>
+<button id="tab">Show preview</button>
+</header>
+<p id="msg" role="status" style="padding:8px 16px 0"></p>
+<main>
+<div id="form"></div>
+<div id="wrap"><section id="health" hidden></section><p id="note"></p><article id="paper"></article></div>
+</main>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/docx.umd.js"></script>
+<script src="js/links.js"></script>
+<script src="js/resume-data.js"></script>
+<script src="js/export/content.js"></script>
+<script src="js/export/pdf-export.js"></script>
+<script src="js/export/docx-export.js"></script>
+<script src="js/export/bengali-pdf.js"></script>
+<script src="js/export/layout.js"></script>
+<script src="js/export/latex-bn.js"></script>
+<script src="js/export/zip.js"></script>
+<script src="js/ats-analyzer.js"></script>
+<script src="js/export/latex-export.js"></script>
+<script src="js/keyword-analyzer.js"></script>
+<script src="js/export/web-export.js"></script>
+<script src="js/app.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/resume-assistant.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/roles.js"></script>
+<script src="js/suggest.js"></script>
+<script src="js/polish.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/fixes.js"></script>
+<script src="js/brand.js"></script>
+</body>
+</html>
