@@ -1,10 +1,10 @@
-:root{--shadow:0 1px 2px #1d1b2e14,0 8px 24px #1d1b2e0f}
-body{background:radial-gradient(900px 420px at 50% -120px,#6d5ef22e,transparent),var(--bg);min-height:100vh}
+:root{--shadow:0 1px 2px #14141412,0 8px 24px #1414140d}
+body{background:radial-gradient(900px 420px at 50% -120px,#ec520718,transparent),var(--bg);min-height:100vh}
 button,select,input,textarea{transition:border-color .15s,box-shadow .15s,background-color .15s}
-button:hover{border-color:var(--acc)}input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6d5ef233}
-button.on{box-shadow:0 4px 14px #4b3fc455}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;box-shadow:var(--shadow)}
-header h1,.hero h1{background:linear-gradient(90deg,var(--acc),#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+button:hover{border-color:var(--acc)}input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #ec520733}
+button.on{box-shadow:0 4px 14px #ec520740}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:26;box-shadow:var(--shadow)}
+header h1,.hero h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
 #menu{display:none}
 header details{position:relative}
 header details[open]{z-index:12}

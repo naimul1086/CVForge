@@ -11,12 +11,16 @@ const APPVIEWS=[
 // Apply saved UI accent color and density presets immediately
 try{
   const acc=localStorage.getItem('cvforge-accent');
-  if(acc&&acc!=='purple')document.documentElement.dataset.accent=acc;
+  if(acc&&['obsidian','cobalt','emerald','crimson'].includes(acc))document.documentElement.dataset.accent=acc;
   const den=localStorage.getItem('cvforge-density');
   if(den==='compact')document.documentElement.dataset.density='compact';
 }catch(e){}
 
 document.body.insertAdjacentHTML('afterbegin',`
+<div id="mobnav" aria-label="Mobile header">
+  <button type="button" class="brand" data-nav="home">${LOGO}<b>CVForge</b></button>
+  <button type="button" id="mobtheme" class="iconbtn" aria-label="Toggle theme"></button>
+</div>
 <aside id="side" aria-label="App navigation">
   <div class="brand">${LOGO}<b>CVForge</b><button id="sidefold" aria-label="Collapse sidebar" title="Collapse sidebar">${ICON.panel}</button></div>
   <div class="sidelinks">
@@ -27,10 +31,6 @@ document.body.insertAdjacentHTML('afterbegin',`
     <p>Developed by Naimul Islam</p>
   </div>
 </aside>
-<div id="mobnav" aria-label="Mobile header">
-  <button type="button" class="brand" data-nav="home">${LOGO}<b>CVForge</b></button>
-  <button type="button" id="mobtheme" class="iconbtn" aria-label="Toggle theme"></button>
-</div>
 <nav id="landnav" aria-label="Main">
   <button type="button" class="brand" data-nav="home">${LOGO}<b>CVForge</b></button>
   <div class="landlinks" id="landlinks">
@@ -129,7 +129,7 @@ document.addEventListener('click',e=>{
   const ap=e.target.closest('[data-accent-pick]');
   if(ap){
     const val=ap.dataset.accentPick;
-    if(val==='purple')delete document.documentElement.dataset.accent;
+    if(val==='orange')delete document.documentElement.dataset.accent;
     else document.documentElement.dataset.accent=val;
     try{localStorage.setItem('cvforge-accent',val)}catch(err){say('Could not save accent preference in browser storage.')}
     for(const b of document.querySelectorAll('[data-accent-pick]')){
@@ -172,7 +172,8 @@ const syncUndoOwner=()=>{clearTimeout(htimer);if(owner!==store.active){owner=sto
 const buttons=()=>{$('undo').disabled=!past.length;$('redo').disabled=!future.length};
 const commit=()=>{clearTimeout(htimer);const now=JSON.stringify(d);if(owner!==store.active){owner=store.active;past=[];future=[];snap=now}else if(now!==snap){past.push(snap);if(past.length>60)past.shift();future=[];snap=now}buttons()};
 const record=()=>{clearTimeout(htimer);htimer=setTimeout(commit,350)};
-function travel(from,to){commit();if(!from.length)return;to.push(snap);snap=from.pop();const open=[...form.querySelectorAll('details[open]')].map(x=>x.dataset.id);d=clean(JSON.parse(snap));current().data=d;save();build(open);render();snap=JSON.stringify(d);clearTimeout(htimer);buttons()}
+const scheduleUndo=record;
+function travel(from,to){commit();if(!from.length)return;to.push(snap);snap=from.pop();const open=[...form.querySelectorAll('details[open]')].map(x=>x.dataset.id);d=clean(JSON.parse(snap));if(current())current().data=d;save();build(open);render();snap=JSON.stringify(d);clearTimeout(htimer);buttons()}
 $('pname').parentElement.insertAdjacentHTML('afterbegin',`<button type="button" id="undo" class="iconbtn" aria-label="Undo" title="Undo">${ICON.undo}</button><button type="button" id="redo" class="iconbtn" aria-label="Redo" title="Redo">${ICON.redo}</button>`);
 for(const ev of ['input','change','click'])document.addEventListener(ev,e=>{if(!e.target.closest?.('#undo,#redo'))record()});
 $('undo').onclick=()=>travel(past,future);$('redo').onclick=()=>travel(future,past);buttons();
@@ -201,7 +202,7 @@ document.addEventListener('change',()=>setTimeout(updateAtsLive,0));
 setTimeout(updateAtsLive,0);
 
 // Add overflow mirror shortcuts inside the 3-bar More menu (visible whenever items collapse off the 1-line bar)
-const mq=$('more').querySelector('.more-quick');
+const mq=$('more')?.querySelector('.more-quick');
 if(mq){
   mq.insertAdjacentHTML('beforeend',`
     <button type="button" class="ov-nav" data-nav="dashboard">${ICON.arrowLeft}<span>Dashboard</span></button>
@@ -209,23 +210,23 @@ if(mq){
     <button type="button" class="ov-tool" data-trigger="match">${ICON.target}<span>Match a job</span></button>
     <button type="button" class="ov-tool" data-trigger="check">${ICON.check}<span>ATS Check</span><em class="atslive ov-ats">0</em></button>
     <button type="button" class="ov-exp" data-trigger="export">${ICON.down}<span>Export & Backup</span></button>
-    <button type="button" data-trigger="kbd">${ICON.keyboard}<span>Keyboard shortcuts</span></button>
+    <button type="button" class="ov-kbd" data-trigger="kbd">${ICON.keyboard}<span>Keyboard shortcuts</span></button>
   `);
   mq.addEventListener('click',e=>{
     const tr=e.target.closest('[data-trigger]')?.dataset.trigger;
     if(!tr)return;
-    $('more').open=false;
+    if($('more'))$('more').open=false;
     if(tr==='match')$('match').click();
     if(tr==='check')$('check').click();
-    if(tr==='export'){$('export').open=true}
+    if(tr==='export'&&$('export'))$('export').open=true;
     if(tr==='kbd'&&typeof openKbd==='function')openKbd();
   });
 }
 
 // Place Theme button between Export and the 3-bar More button inside the right-pinned Files group
 const filesGrp=head.querySelector('.grp[aria-label="Files"]');
-const moreGrp=$('more').parentElement;
-if(filesGrp){
+const moreGrp=$('more')?.parentElement;
+if(filesGrp&&moreGrp){
   filesGrp.insertBefore($('theme'),moreGrp);
 }
 if(tplNav&&mq){
@@ -267,6 +268,70 @@ form.addEventListener('click',e=>{
   }
 });
 const CORE_SECS=['personal','summary','skills','work','projects','education'];
+const syncMobStepper=()=>{
+  const box=form.querySelector('#mobstepper');
+  const secs=[...form.querySelectorAll('details[data-id]')];
+  const dp=$('dockprev'),dn=$('docknext');
+  const inPv=document.body.classList.contains('pv');
+  if(inPv){
+    const curTpl=TEMPLATES.find(x=>x.id===d.tpl)?.name||'Layout';
+    if(dp){dp.disabled=false;dp.title=`Previous layout (current: ${curTpl})`;dp.querySelector('span').textContent='Layout'}
+    if(dn){dn.disabled=false;dn.title=`Next layout (current: ${curTpl})`;dn.querySelector('span').textContent='Layout'}
+  }
+  if(!secs.length)return;
+  let idx=secs.findIndex(x=>x.open);
+  if(idx<0){idx=0;secs[0].open=true}
+  const cur=secs[idx],prev=secs[idx-1],next=secs[idx+1],rem=secs.length-1-idx;
+  const shortName=el=>el?el.querySelector('summary')?.textContent.replace(' (hidden)','').trim()||'':'';
+  const cnt=$('stepcount'),remEl=$('steprem'),jmp=$('stepjump');
+  if(cnt)cnt.textContent=`Step ${idx+1} of ${secs.length}`;
+  if(remEl)remEl.textContent=rem?`${rem} left`:'Last step';
+  if(jmp&&cur)jmp.value=cur.dataset.id;
+  if(!inPv){
+    if(dp){
+      dp.disabled=!prev;
+      dp.title=prev?`Previous: ${shortName(prev)}`:'Start';
+      dp.querySelector('span').textContent='Prev';
+    }
+    if(dn){
+      dn.disabled=!next;
+      dn.title=next?`Next: ${shortName(next)}`:'Final step';
+      dn.querySelector('span').textContent=next?'Next':'Done';
+    }
+  }
+};
+const goStep=targetId=>{
+  const el=form.querySelector(`details[data-id="${targetId}"]`);if(!el)return;
+  if(document.body.classList.contains('pv'))$('tab')?.click();
+  el.open=true;
+  if(typeof only==='function')only(el);
+  if(el.classList.contains('tool')&&typeof opened!=='undefined')opened.add(targetId);
+  syncMobStepper();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+document.addEventListener('click',e=>{
+  const stBtn=e.target.closest('[data-step]');
+  if(!stBtn)return;
+  if(document.body.classList.contains('pv')){
+    const dir=+stBtn.dataset.step;
+    const navBtn=$('pvtplbar')?.querySelector(`[data-tplnav="${dir}"]`);
+    if(navBtn)navBtn.click();
+    else if(typeof switchTplTo==='function'){
+      const curIdx=TEMPLATES.findIndex(x=>x.id===d.tpl);
+      switchTplTo(TEMPLATES[(curIdx+dir+TEMPLATES.length)%TEMPLATES.length].id);
+    }
+    syncMobStepper();
+    return;
+  }
+  if(stBtn.disabled)return;
+  const secs=[...form.querySelectorAll('details[data-id]')];if(!secs.length)return;
+  let idx=secs.findIndex(x=>x.open);if(idx<0)idx=0;
+  const nextIdx=Math.max(0,Math.min(secs.length-1,idx+(+stBtn.dataset.step)));
+  goStep(secs[nextIdx].dataset.id);
+});
+form.addEventListener('change',e=>{
+  if(e.target.id==='stepjump')goStep(e.target.value);
+});
 const marksRail=()=>{
   let doneCnt=0,totalCnt=0;
   for(const b of form.querySelectorAll('#chips [data-jump]')){
@@ -285,8 +350,10 @@ const marksRail=()=>{
   if(mbar)mbar.setAttribute('aria-valuenow',pct);
   if(pctTxt)pctTxt.textContent=totalCnt?`${doneCnt}/${totalCnt} · ${pct}%`:`${pct}%`;
   syncQuickGuide(pct);
+  syncMobStepper();
 };
 new MutationObserver(marksRail).observe($('paper'),{childList:true});
+new MutationObserver(syncMobStepper).observe(form,{childList:true});
 form.addEventListener('toggle',marksRail,true);
 setTimeout(marksRail,0);
 
@@ -333,9 +400,10 @@ function galleryExtras(){
   bar.id='catbar';
   bar.className='catbar';
   const favN=typeof getFavs==='function'?getFavs().length:0;
-  bar.innerHTML=`<div class="catchips">
-    <button type="button" class="on" data-cat="All templates">All templates</button>
+  bar.innerHTML=`<div class="catchips" role="group" aria-label="Template categories">
+    <button type="button" class="on" data-cat="All templates">All</button>
     <button type="button" data-cat="Favorites">${ICON.star}<span>Favorites</span><b id="favcount" class="fav-cnt">${favN}</b></button>
+    <button type="button" data-cat="ATS Optimized">ATS Ready</button>
     ${Object.keys(CATS).map(c=>`<button type="button" data-cat="${c}">${c}</button>`).join('')}
   </div>
   <div class="views" role="group" aria-label="Layout view">

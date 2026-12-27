@@ -80,16 +80,17 @@ function landing(){
   const demo=sample(),r=report(demo),score=r.score,show=['fullstack','graduate','executive','nurse'];
   return `<div class="hero">
     <div class="htext">
-      <span class="kicker">Free · No sign-up · Works in your browser</span>
-      <h1>Build a Resume That Gets You Noticed.</h1>
-      <p>Create professional, ATS-friendly resumes with 24 real templates, rule-based ATS checks, and complete control over your career story.</p>
-      <div class="row">
-        <button class="on" data-new="blank">${ICON.plus}<span>Create My Resume</span></button>
+      <p class="eyebrow">Free · No sign-up · Browser-only</p>
+      <h1>Build a <em>Resume</em> That Gets You Hired.</h1>
+      <p class="hero-desc">Create crisp, ATS-ready resumes with 24 real layouts, rule-based formatting checks, and total control over every word.</p>
+      <div class="row hero-cta">
+        <button class="on cta-primary" data-new="blank"><span>Create My Resume</span>${ICON.right}</button>
+        <button class="cta-ghost" data-nav="templates">${ICON.layers}<span>Browse Templates</span></button>
       </div>
     </div>
     <div class="showcase" aria-label="Feature highlights">
       <div class="win hbanner" id="hbanner">
-        <div class="winbar"><i></i><i></i><i></i><span class="wintitle">CVForge</span><div class="hbnav"><button type="button" data-hb="-1" aria-label="Previous slide">${ICON.left}</button><button type="button" data-hb="1" aria-label="Next slide">${ICON.right}</button></div></div>
+        <div class="winbar"><i></i><i></i><i></i><span class="wintitle">CVForge Workspace</span><div class="hbnav"><button type="button" data-hb="-1" aria-label="Previous slide">${ICON.left}</button><button type="button" data-hb="1" aria-label="Next slide">${ICON.right}</button></div></div>
         <div class="hbtrack" id="hbtrack">
           ${HERO_SLIDES.map((s,i)=>`<div class="hbslide ${i===0?'now':''}" data-slide="${i}">
             <div class="hbmeta"><span class="hbadge">${s.tag}</span><b>${s.title}</b><p>${s.desc}</p><button class="${i===0?'on':''}" ${s.act}>${s.cta} ${ICON.right}</button></div>
@@ -98,7 +99,6 @@ function landing(){
         </div>
         <div class="hbdots" role="tablist" aria-label="Slides">${HERO_SLIDES.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===0}" aria-label="${s.tag}" data-hbdot="${i}" class="${i===0?'now':''}"></button>`).join('')}</div>
       </div>
-      <div class="float">${ring(score)}<span>Sample resume score</span></div>
     </div>
   </div>
   <section id="templates-preview">
@@ -109,7 +109,7 @@ function landing(){
   </section>
   <section id="ats-preview" class="split">
     <div>
-      <span class="kicker">Rule-based quality check</span>
+      <p class="eyebrow">Rule-based quality check</p>
       <h2>Know what to fix before you apply</h2>
       <p class="sub">Check formatting, completeness, relevance and readability — plus keyword matching against any job post, all inside your browser.</p>
       <div class="row"><button class="on" data-nav="ats">${ICON.check}<span>Open ATS Checker</span></button></div>
@@ -128,10 +128,10 @@ function landing(){
       ['home','Offline & private','Zero backend, no sign-in. Your data stays in this browser.']
     ].map(x=>`<div class="card feat"><span class="ficon">${ICON[x[0]]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div>
     <ol class="steps">
-      <li>${ICON.edit}<span>1. Enter details</span></li>
-      <li>${ICON.layers}<span>2. Pick a template</span></li>
-      <li>${ICON.target}<span>3. Check &amp; match</span></li>
-      <li>${ICON.down}<span>4. Download</span></li>
+      <li><b>01.</b><span>Enter details</span></li>
+      <li><b>02.</b><span>Pick a template</span></li>
+      <li><b>03.</b><span>Check &amp; match</span></li>
+      <li><b>04.</b><span>Download</span></li>
     </ol>
   </section>
   <section id="formats">
@@ -152,7 +152,7 @@ function landing(){
   <footer class="foot">
     <div class="foot-top">
       <div class="foot-brand">
-        <div class="fb-row">${typeof LOGO!=='undefined'?LOGO:'<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#5142d6"/><path d="M18 13h20l10 10v28H18z" fill="#fff"/><path d="M38 13v10h10z" fill="#cfc9ff"/><path class="ln" d="M24 29h18M24 36h12" stroke="#8a7cf8" stroke-width="3.5" stroke-linecap="round"/><path class="tick" d="M25 45l5 5 12-12" fill="none" stroke="#14b8a6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<b>CVForge</b></div>
+        <div class="fb-row">${typeof LOGO!=='undefined'?LOGO:'<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ec5207"/><path d="M19 13h19l10 10v28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z" fill="#fff"/><path d="M38 13v7a3 3 0 0 0 3 3h7z" fill="#ffd2bd"/><path class="ln" d="M24 29h16M24 36h11" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/><path class="tick" d="M24 45l5 5 12-12" fill="none" stroke="#ec5207" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<b>CVForge</b></div>
         <p>Free, private, browser-based resume builder. No sign-up, no server storage, no tracking.</p>
       </div>
       <div class="foot-cols">
@@ -222,7 +222,7 @@ function resumeCard(p){
 
 function dashboard(){
   const list=[...store.list].sort((a,b)=>(b.updated||0)-(a.updated||0)),ex=lastExport(),edited=list.filter(p=>p.updated);
-  const onlySample=list.every(p=>p.data.name===''||p.data.name==='Sample Candidate');
+  const onlySample=list.length>0&&list.every(p=>p.data.name===''||p.data.name==='Sample Candidate');
   return `<div class="welcome">
     <div><h2>Overview</h2><p>Saved unencrypted in this browser only — use JSON backup for copies.</p></div>
     <div class="row">
@@ -237,9 +237,10 @@ function dashboard(){
     <div class="stat"><span class="sic">${ICON.layers}</span><div><small>Templates</small><b>${TEMPLATES.length}</b></div></div>
     <div class="stat"><span class="sic">${ICON.down}</span><div><small>Last export</small><b>${ex?`${escHtml(ex.ext.toUpperCase())} · ${when(ex.at)}`:'Not yet'}</b></div></div>
   </div>
+  ${list.length===0?`<div class="empty">${ICON.file}<div><b>No resumes saved yet:</b> Your dashboard stays clean until you create your own resume or load a sample template.</div><div class="row"><button class="on" data-new="blank">${ICON.plus}<span>Create New Resume</span></button><button data-new="sample">${ICON.file}<span>Load Sample</span></button></div></div>`:''}
   ${onlySample?`<div class="empty">${ICON.tip}<div><b>Demo sample active:</b> This pre-filled sample shows how CVForge works. Create your own blank resume anytime or edit the sample directly.</div><button class="on" data-new="blank">${ICON.plus}<span>Create My Resume</span></button></div>`:''}
   <div class="sechead"><h3>Recent Resumes</h3><button data-nav="resumes">${ICON.file}<span>View all (${list.length})</span></button></div>
-  <div class="cards resumes ${list.length===1?'resumes-solo':''}">${list.slice(0,6).map(resumeCard).join('')}${list.length<3?`<button type="button" class="card new-slot" data-new="blank"><span class="ns-ic">${ICON.plus}</span><b>Create a new resume</b><small>Start blank or tailor a fresh version for a different role</small></button>`:''}${list.length===1?`<button type="button" class="card new-slot tpl-slot" data-nav="templates"><span class="ns-ic">${ICON.layers}</span><b>Explore ${TEMPLATES.length} templates</b><small>Preview ATS-ready, academic, executive and local CV layouts</small></button>`:''}</div>
+  <div class="cards resumes ${list.length<=1?'resumes-solo':''}">${list.slice(0,6).map(resumeCard).join('')}${list.length<3?`<button type="button" class="card new-slot" data-new="blank"><span class="ns-ic">${ICON.plus}</span><b>Create a new resume</b><small>Start blank or tailor a fresh version for a different role</small></button>`:''}${list.length<=1?`<button type="button" class="card new-slot tpl-slot" data-nav="templates"><span class="ns-ic">${ICON.layers}</span><b>Explore ${TEMPLATES.length} templates</b><small>Preview ATS-ready, academic, executive and local CV layouts</small></button>`:''}</div>
   <div class="dashbottom">
     <div class="panel">
       <h3>Recent activity</h3>
@@ -287,7 +288,7 @@ function resumesPage(){
       <option value="complete" ${resSort==='complete'?'selected':''}>Most complete</option>
     </select>
   </div>
-  <div class="cards resumes">${raw.map(resumeCard).join('')||`<div class="panel empty-state">${ICON.file}<h3>No resumes match</h3><p>Try a different search or create a new resume.</p><button class="on" data-new="blank">${ICON.plus}<span>Create New Resume</span></button></div>`}</div>
+  <div class="cards resumes">${raw.map(resumeCard).join('')||`<div class="panel empty-state">${ICON.file}<h3>${store.list.length?'No resumes match':'No saved resumes yet'}</h3><p>${store.list.length?'Try a different search or create a new resume.':'Create a fresh blank resume or load a sample template to get started.'}</p><div class="row"><button class="on" data-new="blank">${ICON.plus}<span>Create New Resume</span></button><button data-new="sample">${ICON.file}<span>Load Sample</span></button></div></div>`}</div>
   <div class="panel dangerzone">
     <div><b>Reset browser storage</b><small>Removes all locally saved resumes, theme preference, and history.</small></div>
     <button id="clear">${ICON.trash}<span>Clear all data</span></button>
@@ -316,16 +317,17 @@ function atsPage(){
   const showCol=k=>atsFilter==='all'||atsFilter===k;
 
   const isDemo=d.name==='Sample Candidate';
+  const hasSaved=store.list.length>0;
   const isEmpty=![d.name,d.title,d.contact,d.summary,d.skills,...(d.work||[]).map(w=>w.role+w.company+w.bullets),...(d.projects||[]).map(p=>p.name+p.bullets),...(d.education||[]).map(ed=>ed.degree+ed.school)].some(s=>String(s||'').trim());
   $('site').innerHTML=`<div class="welcome">
     <div><h2>ATS Checker</h2><p>Rule-based quality checks. Not a guarantee of passing any employer’s ATS.</p></div>
     <div class="row">
-      <select id="atsprof" aria-label="Resume to check">${store.list.map(p=>`<option value="${escHtml(p.id)}" ${p.id===store.active?'selected':''}>${escHtml(p.label)}${p.data.name==='Sample Candidate'?' (Demo)':''}</option>`).join('')}</select>
+      <select id="atsprof" aria-label="Resume to check">${hasSaved?store.list.map(p=>`<option value="${escHtml(p.id)}" ${p.id===store.active?'selected':''}>${escHtml(p.label)}${p.data.name==='Sample Candidate'?' (Demo)':''}</option>`).join(''):'<option value="">No saved resumes yet</option>'}</select>
       <button class="on" data-nav="editor">${ICON.edit}<span>Edit Resume</span></button>
     </div>
   </div>
   ${isDemo?`<div class="empty demo-banner">${ICON.alert}<div><b>Demo sample selected</b> — This score (${r.score}/100) reflects the built-in <i>Sample Candidate</i> demo resume, not your personal resume.</div><button type="button" class="on" data-new="blank">${ICON.plus}<span>Create my resume</span></button></div>`:''}
-  ${isEmpty?`<div class="empty demo-banner">${ICON.tip}<div><b>Empty resume</b> — Add your name, contact info, summary, and experience to calculate a meaningful ATS score (currently 0/100).</div><button type="button" class="on" data-nav="editor">${ICON.edit}<span>Open Editor</span></button></div>`:''}
+  ${!hasSaved?`<div class="empty demo-banner">${ICON.file}<div><b>No saved resumes yet</b> — Create your own resume or load a sample template to calculate a full ATS score (currently 0/100).</div><div class="row"><button type="button" class="on" data-new="blank">${ICON.plus}<span>Create New Resume</span></button><button type="button" data-new="sample">${ICON.file}<span>Load Sample</span></button></div></div>`:isEmpty?`<div class="empty demo-banner">${ICON.tip}<div><b>Empty resume</b> — Add your name, contact info, summary, and experience to calculate a meaningful ATS score (currently 0/100).</div><button type="button" class="on" data-nav="editor">${ICON.edit}<span>Open Editor</span></button></div>`:''}
   <div class="atsgrid">
     <div class="panel scorepanel">
       <div class="score-top">
@@ -363,13 +365,13 @@ function showKeywords(){
 
 const defaultTpl=()=>{try{return localStorage.getItem('cvforge-default-tpl')||'classic'}catch(e){return 'classic'}};
 const UI_ACCENTS=[
-  ['purple','Purple','#6042c3'],
-  ['indigo','Indigo','#3b4fd8'],
+  ['orange','Blaze Orange','#e34b05'],
+  ['obsidian','Obsidian','#141414'],
+  ['cobalt','Cobalt','#2563eb'],
   ['emerald','Emerald','#0f7d5c'],
-  ['rose','Rose','#b9315e'],
-  ['slate','Slate','#334155']
+  ['crimson','Crimson','#c81e3a']
 ];
-const curAccent=()=>{try{return localStorage.getItem('cvforge-accent')||'purple'}catch(e){return 'purple'}};
+const curAccent=()=>{try{const a=localStorage.getItem('cvforge-accent');return UI_ACCENTS.some(x=>x[0]===a)?a:'orange'}catch(e){return 'orange'}};
 const curDensity=()=>{try{return localStorage.getItem('cvforge-density')||'cozy'}catch(e){return 'cozy'}};
 function settingsPage(){
   const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;

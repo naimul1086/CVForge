@@ -7,20 +7,12 @@ $('note').insertAdjacentHTML('beforebegin',`<div id="pvtplbar" class="pvtplbar" 
   <button type="button" data-tplnav="1" class="iconbtn" aria-label="Next layout" title="Next layout">${ICON.right}</button>
 </div>
 <div id="bar" class="row">
-  <button data-view="out" aria-label="Zoom out" title="Zoom out">${ICON.zoomOut}</button>
-  <span id="zpct" class="zpct">100%</span>
-  <button data-view="in" aria-label="Zoom in" title="Zoom in">${ICON.zoomIn}</button>
-  <button data-view="width" aria-label="Fit width">Fit width</button>
-  <button data-view="page" aria-label="Fit page">Fit page</button>
+  <span class="bgrp"><button data-view="out" aria-label="Zoom out" title="Zoom out">${ICON.zoomOut}</button><span id="zpct" class="zpct">100%</span><button data-view="in" aria-label="Zoom in" title="Zoom in">${ICON.zoomIn}</button></span>
+  <span class="bgrp"><button data-view="width" aria-label="Fit width">Fit width</button><button data-view="page" aria-label="Fit page">Fit page</button></span>
   <span class="bsep" aria-hidden="true"></span>
-  <button data-view="prev" aria-label="Previous page" title="Previous page">${ICON.left}</button>
-  <span id="pgnum" class="pgnum">1 / 1</span>
-  <button data-view="next" aria-label="Next page" title="Next page">${ICON.right}</button>
+  <span class="bgrp"><button data-view="prev" aria-label="Previous page" title="Previous page">${ICON.left}</button><span id="pgnum" class="pgnum">1 / 1</span><button data-view="next" aria-label="Next page" title="Next page">${ICON.right}</button></span>
   <span class="bsep" aria-hidden="true"></span>
-  <button data-view="exact" aria-label="Exact view">Exact</button>
-  <button data-view="one" aria-label="Fit to 1 page">1-Page: Off</button>
-  <button type="button" data-view="kbd" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">${ICON.keyboard}</button>
-  <button data-view="full" aria-label="Fullscreen" title="Fullscreen">${ICON.max}</button>
+  <span class="bgrp"><button data-view="exact" aria-label="Exact view">Exact</button><button data-view="one" aria-label="Fit to 1 page">1-Page: Off</button><button type="button" data-view="kbd" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">${ICON.keyboard}</button><button data-view="full" aria-label="Fullscreen" title="Fullscreen">${ICON.max}</button></span>
 </div>`);
 
 document.body.insertAdjacentHTML('beforeend',`<dialog id="kbdmodal" aria-label="Keyboard shortcuts">

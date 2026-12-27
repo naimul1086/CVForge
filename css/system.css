@@ -2,9 +2,9 @@
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../assets/fonts/inter-latin-700-normal.woff2) format('woff2')}
 /* Design system: tokens and shared components. Resume (#paper) styles are not set here. */
-:root{--bg:#f8f8fb;--card:#fff;--ink:#17162b;--mute:#5b5975;--line:#e5e4ef;--acc:#5142d6;--on:#fff;--r:10px;--shadow:0 1px 2px #17162b0d,0 4px 12px #17162b0a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111018;--card:#1a1924;--ink:#ecebf6;--mute:#a9a7c0;--line:#2f2d3f;--acc:#a397ff;--on:#14121f;--shadow:0 1px 2px #0006}}
-:root[data-theme=dark]{--bg:#111018;--card:#1a1924;--ink:#ecebf6;--mute:#a9a7c0;--line:#2f2d3f;--acc:#a397ff;--on:#14121f;--shadow:0 1px 2px #0006}
+:root{--bg:#f5f3ef;--card:#fff;--ink:#141414;--mute:#57534e;--line:#e5e0d8;--acc:#e34b05;--on:#fff;--r:10px;--shadow:0 1px 2px #1414140d,0 4px 12px #14141408}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101012;--card:#18181b;--ink:#fafaf8;--mute:#a1a1aa;--line:#2a2a30;--acc:#ff6b1a;--on:#111113;--shadow:0 1px 2px #0006}}
+:root[data-theme=dark]{--bg:#101012;--card:#18181b;--ink:#fafaf8;--mute:#a1a1aa;--line:#2a2a30;--acc:#ff6b1a;--on:#111113;--shadow:0 1px 2px #0006}
 body{background:var(--bg);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,select,input,textarea{font-family:inherit;font-size:14px;border-radius:var(--r);min-height:38px}
 input[type=checkbox]{min-height:0}

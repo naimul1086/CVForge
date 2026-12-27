@@ -16,9 +16,10 @@ const writeSkills=rows=>{d.skills=rows.map(([n,s])=>n?n+': '+s:s).join('\n');con
 const drawSkills=box=>box.innerHTML=skillRows().map(([n,s],i)=>`<div class="skill" data-n="${i}"><input aria-label="Category name" placeholder="Category" value="${esc(n)}"><input aria-label="Skills, separated by commas" placeholder="Skills, separated by commas" value="${esc(s)}"><button data-sk="up" aria-label="Move category up">↑</button><button data-sk="del" aria-label="Remove category">✕</button></div>`).join('')+'<div class="row"><button data-sk="add">Add category</button></div>';
 function skillEditor(){const sect=form.querySelector('details[data-id=skills]');if(!sect||sect.querySelector('.cats'))return;
 sect.querySelector('summary').insertAdjacentHTML('afterend','<div class="cats"></div>');const box=sect.querySelector('.cats');drawSkills(box);
-box.addEventListener('input',e=>{e.stopPropagation();writeSkills([...box.querySelectorAll('.skill')].map(r=>[...r.querySelectorAll('input')].map(x=>x.value.replace(/\n/g,' '))))});
+box.addEventListener('input',e=>{e.stopPropagation();writeSkills([...box.querySelectorAll('.skill')].map(r=>[...r.querySelectorAll('input')].map(x=>x.value.replace(/\n/g,' '))));if(typeof updateAtsLive==='function')updateAtsLive();if(typeof scheduleUndo==='function')scheduleUndo()});
+sect.querySelector('textarea[data-k=skills]')?.addEventListener('input',()=>drawSkills(box));
 box.addEventListener('click',e=>{const a=e.target.dataset.sk;if(!a)return;e.stopPropagation();const rows=skillRows(),i=+e.target.closest('.skill')?.dataset.n;
-if(a==='add')rows.push(['New category','']);if(a==='del')rows.splice(i,1);if(a==='up'&&i)[rows[i-1],rows[i]]=[rows[i],rows[i-1]];writeSkills(rows);drawSkills(box)})}
+if(a==='add')rows.push(['New category','']);if(a==='del')rows.splice(i,1);if(a==='up'&&i)[rows[i-1],rows[i]]=[rows[i],rows[i-1]];writeSkills(rows);drawSkills(box);if(typeof updateAtsLive==='function')updateAtsLive();if(typeof scheduleUndo==='function')scheduleUndo()})}
 new MutationObserver(skillEditor).observe(form,{childList:true});skillEditor();
 // Warnings about things that would silently go wrong
 $('note').insertAdjacentHTML('afterend','<div id="warn" role="status"></div>');

@@ -60,7 +60,9 @@ exportBox.append(sheet);
 exportBox.id='export';
 
 const group=label=>head.querySelector(`.grp[aria-label="${label}"]`);
-head.insertBefore(Object.assign(document.createElement('div'),{className:'grp moregrp',innerHTML:`<details id="more"><summary class="iconbtn" aria-label="More options" title="More options">${ICON.menu}</summary><div class="sheet more-sheet"></div></details>`}),$('tab'));
+const moreWrap=Object.assign(document.createElement('div'),{className:'grp moregrp',innerHTML:`<details id="more"><summary class="iconbtn" aria-label="More options" title="More options">${ICON.menu}</summary><div class="sheet more-sheet"></div></details>`});
+const tabRef=head.contains($('tab'))?$('tab'):null;
+head.insertBefore(moreWrap,tabRef);
 const moreSheet=$('more').querySelector('.sheet');
 const profWrap=document.createElement('div');
 profWrap.className='more-prof';
@@ -75,9 +77,12 @@ $('imp').innerHTML=`${ICON.up}<span>Restore JSON</span>`;
 $('reset').innerHTML=`${ICON.rotate}<span>Restore sample</span>`;
 moreSheet.append(profWrap,moreQuick,Object.assign(document.createElement('div'),{className:'more-sep'}),$('newp'),$('imp'),$('file'),$('reset'),$('delp'));
 
-group('Files').classList.add('end');
-head.insertBefore(group('Files'),$('tab'));
-group('Files').append($('more').parentElement);
+const fg=group('Files');
+if(fg){
+  fg.classList.add('end');
+  head.insertBefore(fg,tabRef);
+  fg.append($('more').parentElement);
+}
 
 $('pname').insertAdjacentHTML('afterend','<small id="saved" role="status"></small>');
 const status=()=>setTimeout(()=>$('saved').textContent=locked?'Not saved':'Saved',0);
@@ -99,6 +104,10 @@ document.addEventListener('keydown',e=>{
 for(const box of [exportBox,$('more')]){
   document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&!e.target.closest('#dockx,[data-side=export],.ov-exp'))box.open=false});
 }
+$('more')?.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(btn&&btn.id!=='delp'&&btn.id!=='reset')setTimeout(()=>{$('more').open=false},0);
+});
 
 const isSample=data=>data.name==='Sample Candidate';
 $('note').insertAdjacentHTML('beforebegin','<p id="samplebadge">Sample data. Replace it with your own details before sending.</p>');

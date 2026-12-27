@@ -3,15 +3,17 @@ const PKEY='cvforge-profiles';
 let store,d,locked=false;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const profile=(label,data)=>({id:uid(),label,data});
+const emptyResume=()=>clean({name:'',title:'',contact:'',summary:'',skills:'',extra:'',work:[],projects:[],education:[]});
 try{const raw=localStorage.getItem(PKEY);
-if(raw){const s=JSON.parse(raw);store={active:s.active,list:s.list.map(p=>({id:p.id,label:p.label,updated:p.updated,data:clean(p.data)}))}}
-else{const old=localStorage.getItem('cvforge-preview');const p=profile(old?'My resume':'Sample resume',old?clean(JSON.parse(old)):sample());store={active:p.id,list:[p]}}}
+if(raw){const s=JSON.parse(raw);store={active:s.active||'',list:(s.list||[]).map(p=>({id:p.id,label:p.label,updated:p.updated,data:clean(p.data)}))}}
+else{const old=localStorage.getItem('cvforge-preview');if(old){const p=profile('My resume',clean(JSON.parse(old)));store={active:p.id,list:[p]}}else store={active:'',list:[]}}}
 catch(e){locked=true}
-if(!store||!store.list.length){const p=profile('Sample resume',sample());store={active:p.id,list:[p]}}
-const current=()=>store.list.find(p=>p.id===store.active)||store.list[0];
-d=current().data;
+if(!store||!Array.isArray(store.list))store={active:'',list:[]};
+const current=()=>store.list.find(p=>p.id===store.active)||store.list[0]||null;
+d=current()?current().data:emptyResume();
 for(const p of store.list)Object.defineProperty(p,'seen',{value:JSON.stringify(p.data),writable:true,configurable:true});
-const save=()=>{if(locked){const sv=$('saved');if(sv){sv.textContent='Save off';sv.title='Browser storage unavailable — use Back up JSON'}return}const c=current(),now=JSON.stringify(d);c.data=d;if(c.seen&&c.seen!==now)c.updated=Date.now();Object.defineProperty(c,'seen',{value:now,writable:true,configurable:true});try{localStorage.setItem(PKEY,JSON.stringify(store));const sv=$('saved');if(sv){sv.textContent='Saved';sv.classList.remove('err');sv.title='Saved locally in this browser'}}catch(e){const sv=$('saved');if(sv){sv.textContent='Save failed';sv.classList.add('err');sv.title='Storage full or blocked — use Back up JSON'}say('Could not save: browser storage is full or unavailable. Use Back up JSON.')}};
+const ensureProfile=()=>{let c=current();if(c)return c;const lbl=(typeof $('pname')?.value==='string'&&$('pname').value.trim()&&$('pname').value!=='My resume'?$('pname').value.trim():'')||(d.name&&d.name.trim())||'My resume';c=profile(lbl,d);c.updated=Date.now();store.list.push(c);store.active=c.id;if($('prof'))$('prof').innerHTML=store.list.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');if($('prof'))$('prof').value=c.id;return c};
+const save=()=>{if(locked){const sv=$('saved');if(sv){sv.textContent='Save off';sv.title='Browser storage unavailable — use Back up JSON'}return}const c=ensureProfile(),now=JSON.stringify(d);c.data=d;if(!c.seen||c.seen!==now)c.updated=Date.now();Object.defineProperty(c,'seen',{value:now,writable:true,configurable:true});try{localStorage.setItem(PKEY,JSON.stringify(store));const sv=$('saved');if(sv){sv.textContent='Saved';sv.classList.remove('err');sv.title='Saved locally in this browser'}}catch(e){const sv=$('saved');if(sv){sv.textContent='Save failed';sv.classList.add('err');sv.title='Storage full or blocked — use Back up JSON'}say('Could not save: browser storage is full or unavailable. Use Back up JSON.')}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const safePhoto=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(u)?u:'';
 function body(text){let out='',list=false;for(const l of text.split('\n')){const s=l.trim(),b=/^[-•]\s*/.test(s);if(list&&!b){out+='</ul>';list=false}if(!s)continue;if(b){if(!list){out+='<ul>';list=true}out+='<li>'+esc(s.replace(/^[-•]\s*/,''))+'</li>'}else out+=`<p${s.startsWith('## ')?' class="t"':''}>${entryHtml(s.replace(/^## /,''),styleOf(d),esc)}</p>`}return out+(list?'</ul>':'')}
@@ -32,9 +34,12 @@ function build(open=['personal']){
 const box=(id,t,h)=>`<details data-id="${id}" ${open.includes(id)?'open':''}><summary>${t}</summary>${h}</details>`;
 $('form').innerHTML=box('personal','Personal information',field('name','Full name')+field('title','Job title')+field('contact','Contact line: location, email, phone')+Object.keys(LINKS).map(k=>`<label>${LINKS[k].name} link (optional)<input data-link="${k}" value="${esc(d.links[k])}"></label>`).join('')+`<label>Show links as<select id="lstyle"><option value="address">Address (best for ATS)</option><option value="icon" ${d.linkStyle==='icon'?'selected':''}>Icons only</option></select></label>`)+d.order.map(k=>box(k,esc(label(d,k))+(d.hide.includes(k)?' (hidden)':''),(shape[k]?entries(k):k.startsWith('c_')?`<label>Section heading<input data-title="${k}" value="${esc(d.titles[k])}"></label>`+field(k,'Content, start bullet lines with -',1)+`<div class="row"><button data-drop="${k}">Delete section</button></div>`:field(k,'Content',1))+`<div class="row"><button data-up="${k}">Move section up</button><button data-down="${k}">Move section down</button><button data-hide="${k}">${d.hide.includes(k)?'Show':'Hide'} section</button></div>`)).join('')+`<div class="row"><select id="newsec" aria-label="New section type">${['Awards','Languages','Publications','Volunteer Experience','Leadership','Hackathons','Open Source Contributions','Custom Section'].map(x=>`<option>${x}</option>`).join('')}</select><button data-section="1">Add section</button></div>`;
 $('tpl').value=d.tpl;
-$('prof').innerHTML=store.list.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');$('prof').value=current().id;$('pname').value=current().label}
+const cur=current();
+$('prof').innerHTML=store.list.length?store.list.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join(''):'<option value="">New resume</option>';
+$('prof').value=cur?cur.id:'';
+$('pname').value=cur?cur.label:'My resume'}
 const redraw=()=>{const open=[...document.querySelectorAll('details[open]')].map(x=>x.dataset.id);save();build(open);render()};
-$('form').oninput=e=>{if(e.target.id==='newsec')return;if(e.target.id==='lstyle'){d.linkStyle=e.target.value;save();render();return}const lk=e.target.dataset.link;if(lk){d.links[lk]=e.target.value;save();render();return}const tk=e.target.dataset.title;if(tk){d.titles[tk]=e.target.value;save();render();return}const {k,i,f}=e.target.dataset;if(f)d[k][i][f]=e.target.value;else d[k]=e.target.value;save();render()};
+$('form').oninput=e=>{if(e.target.id==='newsec'||e.target.id==='stepjump')return;if(e.target.id==='lstyle'){d.linkStyle=e.target.value;save();render();return}const lk=e.target.dataset.link;if(lk){d.links[lk]=e.target.value;save();render();return}const tk=e.target.dataset.title;if(tk){d.titles[tk]=e.target.value;save();render();return}const {k,i,f}=e.target.dataset;if(!k)return;if(f)d[k][i][f]=e.target.value;else d[k]=e.target.value;save();render()};
 let pending='',pendTimer=null;
 const twice=(el,key,msg='Click again to confirm')=>{if(pending===key){pending='';clearTimeout(pendTimer);return true}pending=key;const orig=el.textContent;el.textContent=msg;clearTimeout(pendTimer);pendTimer=setTimeout(()=>{if(pending===key){pending='';el.textContent=orig}},5000);return false};
 $('form').onclick=e=>{const t=e.target,{up,down,hide,add,del,eup,i}=t.dataset,k=up||down||hide;
@@ -47,16 +52,17 @@ else if(del){if(!twice(t,del+i))return;d[del].splice(+i,1)}
 else if(hide)d.hide=d.hide.includes(k)?d.hide.filter(x=>x!==k):[...d.hide,k];
 else if(k){const a=d.order.indexOf(k),b=a+(up?-1:1);if(b<0||b>=d.order.length)return;[d.order[a],d.order[b]]=[d.order[b],d.order[a]]}
 else return;redraw()};
-const open_=p=>{store.active=p.id;d=p.data;pending='';$('delp').textContent='Delete profile';save();if(typeof syncUndoOwner==='function')syncUndoOwner();build();render()};
+const open_=p=>{if(!p)return;store.active=p.id;d=p.data;pending='';$('delp').textContent='Delete profile';save();if(typeof syncUndoOwner==='function')syncUndoOwner();build();render()};
 $('prof').onchange=e=>open_(store.list.find(p=>p.id===e.target.value));
-$('pname').onchange=e=>{current().label=e.target.value.trim()||'Untitled';redraw()};
-$('newp').onclick=()=>{const p=profile(current().label+' copy',JSON.parse(JSON.stringify(d)));store.list.push(p);open_(p)};
-$('delp').onclick=e=>{if(store.list.length<2)return $('msg').textContent='Keep at least one profile.';if(!twice(e.target,'p'+store.active))return;store.list=store.list.filter(p=>p.id!==store.active);open_(store.list[0])};
+$('pname').onchange=e=>{const c=ensureProfile();c.label=e.target.value.trim()||'Untitled';redraw()};
+$('newp').onclick=()=>{const lbl=current()?current().label+' copy':'New resume copy';const p=profile(lbl,JSON.parse(JSON.stringify(d)));store.list.push(p);open_(p)};
+$('delp').onclick=e=>{if(!store.list.length)return say('No saved resume to delete.');if(!twice(e.target,'p'+store.active))return;store.list=store.list.filter(p=>p.id!==store.active);if(!store.list.length){store.active='';d=emptyResume();try{localStorage.setItem(PKEY,JSON.stringify(store))}catch(err){}if(typeof go==='function')go('dashboard');else{build();render()}return}open_(store.list[0])};
 $('tpl').onchange=e=>{d.tpl=e.target.value;save();render()};
 $('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
 let armed=false;
 $('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Click again to replace your text';return}armed=false;e.target.textContent='Restore sample';d=sample();save();build();render()};
-$('tab').onclick=e=>{const p=document.body.classList.toggle('pv');e.target.textContent=p?'Show editor':'Show preview';fit()};
+const syncTabBtn=()=>{const tb=$('tab');if(tb){const pv=document.body.classList.contains('pv');if(typeof ICON!=='undefined')tb.innerHTML=pv?`${ICON.edit}<span>Edit</span>`:`${ICON.eye}<span>Preview</span>`;else tb.textContent=pv?'Edit':'Preview'}if(typeof syncMobStepper==='function')syncMobStepper()};
+$('tab').onclick=()=>{document.body.classList.toggle('pv');syncTabBtn();fit()};
 addEventListener('resize',fit);
 const say=t=>$('msg').textContent=t;
 const dl=window.claude?.use?claude.use('downloads').catch(()=>null):null;
@@ -108,9 +114,9 @@ if(locked)say('Saved data could not be read, so auto-save is off to protect it.'
 function health(){const box=$('health');if(box.hidden)return;const r=report(d),rank={High:0,Medium:1,Low:2};
 box.innerHTML=`<h2>Resume quality: ${r.score} / 100</h2><p>${r.cats.map(c=>`${c.name}: ${c.got} of ${c.max}`).join('<br>')}</p><p><small>This is a rule-based resume quality assessment, not a guarantee of passing any employer's ATS. It does not check spelling or grammar.</small></p>`+
 (r.issues.sort((a,b)=>rank[a[3]]-rank[b[3]]).map(x=>`<div class="issue"><b>${x[3]}:</b> ${esc(x[5])} ${esc(x[6])}<br><button data-go="${x[4]}">${x[4]==='template'?'Change layout':'Go to section'}</button></div>`).join('')||'<p>No issues found by these rules.</p>')}
-$('check').onclick=e=>{const box=$('health');box.hidden=!box.hidden;e.target.textContent=box.hidden?'Check resume':'Close check';document.body.classList.toggle('pv',!box.hidden);$('tab').textContent=box.hidden?'Show preview':'Show editor';health();fit()};
+$('check').onclick=e=>{const box=$('health');box.hidden=!box.hidden;e.target.textContent=box.hidden?'Check resume':'Close check';document.body.classList.toggle('pv',!box.hidden);syncTabBtn();health();fit()};
 $('health').onclick=e=>{const go=e.target.dataset.go;if(!go)return;
-document.body.classList.remove('pv');$('tab').textContent='Show preview';
+document.body.classList.remove('pv');syncTabBtn();
 if(go==='template')return $('tpl').focus();
 const el=document.querySelector(`details[data-id="${go}"]`);el.open=true;el.scrollIntoView({block:'start'});el.querySelector('summary').focus()};
 let timer;for(const ev of ['input','click','change'])document.addEventListener(ev,()=>{clearTimeout(timer);timer=setTimeout(health,300)});

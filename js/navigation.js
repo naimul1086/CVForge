@@ -37,7 +37,7 @@ document.addEventListener('click',e=>{
   if(act==='ats'){select(p);go('ats')}
   if(act==='copy'){const c=profile(p.label+' copy',JSON.parse(JSON.stringify(p.data)));c.updated=Date.now();store.list.push(c);save();view()}
   if(act==='pdf'){select(p);$('pdf').click()}
-  if(act==='del'){if(store.list.length<2)return say('Keep at least one resume.');if(!twice(t,'h'+p.id))return;store.list=store.list.filter(x=>x!==p);select(current());view()}
+  if(act==='del'){if(!twice(t,'h'+p.id))return;store.list=store.list.filter(x=>x!==p);if(!store.list.length){store.active='';d=blankResume();try{localStorage.setItem(PKEY,JSON.stringify(store))}catch(e){}view();return}select(current());view()}
 });
 $('site').addEventListener('input',e=>{
   if(e.target.id==='rq'){resQuery=e.target.value;const pos=e.target.selectionStart;$('site').innerHTML=resumesPage();const i=$('rq');if(i){i.focus();i.setSelectionRange(pos,pos)}}

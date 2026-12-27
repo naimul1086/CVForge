@@ -68,7 +68,7 @@ function gallery(){
   </div>
   <div class="toolbar-row tpl-toolbar">
     <label class="searchbox">${ICON.search}<input id="q" aria-label="Search templates" placeholder="Search templates or roles..."></label>
-    <select id="tag" aria-label="Filter">${tags.map(x=>`<option>${x}</option>`).join('')}</select>
+    <select id="tag" aria-label="Filter" hidden>${tags.map(x=>`<option>${x}</option>`).join('')}</select>
     <select id="sort" aria-label="Sort"><option value="0">Recommended order</option><option value="1">Name A to Z</option></select>
   </div>
   <section id="featsec" class="featsec">
@@ -160,7 +160,7 @@ document.addEventListener('click',e=>{
   if(zoom)enlarge(zoom,sample());
   if(look)enlarge(look,d);
   if(close){cmpMode=false;$('zoom').close()}
-  if(use){cmpMode=false;$('zoom').close();applyTemplate(d,TEMPLATES.find(t=>t.id===use));save();go('editor')}
+  if(use){cmpMode=false;$('zoom').close();const t=TEMPLATES.find(x=>x.id===use);if(t){if(!store.list.length){const p=profile('My resume',blankResume());p.updated=Date.now();store.list.push(p);select(p)}applyTemplate(d,t);save();go('editor')}}
 });
 addEventListener('hashchange',()=>{cmpMode=false;$('zoom').close()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.zoom&&!e.target.closest('[data-fav]')){e.preventDefault();enlarge(e.target.dataset.zoom,sample())}});
