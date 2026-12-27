@@ -25,14 +25,21 @@ for(const t of 'Patient Care|Medication|ICU|Infection Control|CPR|BNMC|BMDC|MBBS
 const picked=new Set(),ticked=new Set();
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 function summaries(){return readySummaries([...picked])}
+let roleSugOpen=false;
 function rolePanel(){if(form.querySelector('[data-id=roles]'))return;const opt=n=>`<label><input type="checkbox" style="display:inline;width:auto" data-job="${esc(n)}" ${picked.has(n)?'checked':''}> ${esc(n)}</label>`;
 const all=[...new Set([...picked].flatMap(n=>JOBS[n].skills))];
 let html=`<p>Choose one job, or several (for example Android and Backend).</p><div class="jobs"><fieldset><legend>Software and IT</legend>${Object.keys(JOBS).filter(n=>JOBS[n].tech).map(opt).join('')}</fieldset><fieldset><legend>Other jobs</legend>${Object.keys(JOBS).filter(n=>!JOBS[n].tech).map(opt).join('')}</fieldset></div>`;
-if(picked.size)html+=`<h4>Skills (tick only what you know)</h4><div class="chips">${all.map(s=>`<label><input type="checkbox" data-skill="${esc(s)}" ${ticked.has(s)?'checked':''}> ${esc(s)}</label>`).join('')}</div><div class="row"><button data-rb="skills">Add ticked skills</button></div><h4>Ready-made summaries (keep only what is true)</h4>${summaries().map((s,i)=>`<p class="idea">${esc(s)}</p><button data-rb="summary" data-i="${i}">Use this</button>`).join('')}<h4>Bullet ideas (only for work you really did)</h4>${[...picked].flatMap(n=>JOBS[n].bullets).map(b=>`<p class="idea">${esc(b)}</p><button data-rb="bullet" data-text="${esc(b)}">Add to first job</button>`).join('')}<h4>Layout</h4><div class="row"><button data-rb="setup">Use recommended template and headings</button><button data-rb="bd">Add Bangladesh CV sections</button></div><p class="hint">Add personal details such as date of birth or parents’ names only if the employer asks for them.</p>`;
+if(picked.size){
+  const tipIcon=typeof ICON!=='undefined'&&ICON.tip?ICON.tip:'';
+  html+=`<div class="ready"><button type="button" class="sug-toggle" data-role-sug="1" aria-expanded="${roleSugOpen}">${tipIcon}<span>${roleSugOpen?'Hide suggestions':'Show suggestions'}</span><span class="sug-role">${esc([...picked].join(' + '))}</span></button>`;
+  if(roleSugOpen)html+=`<div class="sug-body"><h4>Skills (tick only what you know)</h4><div class="chips">${all.map(s=>`<label><input type="checkbox" data-skill="${esc(s)}" ${ticked.has(s)?'checked':''}> ${esc(s)}</label>`).join('')}</div><div class="row"><button type="button" data-rb="skills">Add ticked skills</button></div><h4>Ready-made summaries (keep only what is true)</h4>${summaries().map((s,i)=>`<p class="idea">${esc(s)}</p><button type="button" data-rb="summary" data-i="${i}">Use this</button>`).join('')}<h4>Bullet ideas (only for work you really did)</h4>${[...picked].flatMap(n=>JOBS[n].bullets).map(b=>`<p class="idea">${esc(b)}</p><button type="button" data-rb="bullet" data-text="${esc(b)}">Add to first job</button>`).join('')}<h4>Layout</h4><div class="row"><button type="button" data-rb="setup">Use recommended template and headings</button><button type="button" data-rb="bd">Add Bangladesh CV sections</button></div><p class="hint">Add personal details such as date of birth or parents’ names only if the employer asks for them.</p></div>`;
+  html+='</div>';
+}
 form.querySelector('[data-id=personal]')?.insertAdjacentHTML('afterend',`<details class="tool" data-id="roles" ${opened.has('roles')?'open':''}><summary>Suggestions for your job</summary>${html}</details>`)}
 const refreshRoles=()=>{opened.add('roles');form.querySelector('[data-id=roles]')?.remove();rolePanel()};
 new MutationObserver(rolePanel).observe(form,{childList:true});rolePanel();
 form.addEventListener('change',e=>{const {job,skill}=e.target.dataset;if(job){e.target.checked?picked.add(job):picked.delete(job);refreshRoles()}if(skill){e.target.checked?ticked.add(skill):ticked.delete(skill);refreshRoles()}});
+form.addEventListener('click',e=>{if(e.target.closest('[data-role-sug]')){roleSugOpen=!roleSugOpen;refreshRoles()}});
 function addSection(title,text){if(Object.values(d.titles).includes(title))return;const id='c_'+uid();d.titles[id]=title;d[id]=text;d.order.push(id)}
 let sure='';
 form.addEventListener('click',e=>{const b=e.target.closest('[data-rb]');if(!b)return;const a=b.dataset.rb;

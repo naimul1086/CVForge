@@ -11,12 +11,14 @@ if(!store||!store.list.length){const p=profile('Sample resume',sample());store={
 const current=()=>store.list.find(p=>p.id===store.active)||store.list[0];
 d=current().data;
 for(const p of store.list)Object.defineProperty(p,'seen',{value:JSON.stringify(p.data),writable:true,configurable:true});
-const save=()=>{if(locked)return;const c=current(),now=JSON.stringify(d);c.data=d;if(c.seen&&c.seen!==now)c.updated=Date.now();Object.defineProperty(c,'seen',{value:now,writable:true,configurable:true});try{localStorage.setItem(PKEY,JSON.stringify(store))}catch(e){$('msg').textContent='Could not save in this browser. Use Back up JSON.'}};
+const save=()=>{if(locked){const sv=$('saved');if(sv){sv.textContent='Save off';sv.title='Browser storage unavailable — use Back up JSON'}return}const c=current(),now=JSON.stringify(d);c.data=d;if(c.seen&&c.seen!==now)c.updated=Date.now();Object.defineProperty(c,'seen',{value:now,writable:true,configurable:true});try{localStorage.setItem(PKEY,JSON.stringify(store));const sv=$('saved');if(sv){sv.textContent='Saved';sv.classList.remove('err');sv.title='Saved locally in this browser'}}catch(e){const sv=$('saved');if(sv){sv.textContent='Save failed';sv.classList.add('err');sv.title='Storage full or blocked — use Back up JSON'}say('Could not save: browser storage is full or unavailable. Use Back up JSON.')}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safePhoto=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(u)?u:'';
 function body(text){let out='',list=false;for(const l of text.split('\n')){const s=l.trim(),b=/^[-•]\s*/.test(s);if(list&&!b){out+='</ul>';list=false}if(!s)continue;if(b){if(!list){out+='<ul>';list=true}out+='<li>'+esc(s.replace(/^[-•]\s*/,''))+'</li>'}else out+=`<p${s.startsWith('## ')?' class="t"':''}>${entryHtml(s.replace(/^## /,''),styleOf(d),esc)}</p>`}return out+(list?'</ul>':'')}
 function render(){
 const sec=k=>!d.hide.includes(k)&&val(d,k).trim()?`<section><h3>${esc(label(d,k))}</h3>${body(val(d,k))}</section>`:'';
-const pic=STYLE[d.tpl].photo&&d.photo?`<img class="pic" src="${d.photo}" alt="Profile photo">`:'';
+const photo=safePhoto(d.photo);
+const pic=STYLE[d.tpl].photo&&photo?`<img class="pic" src="${photo}" alt="Profile photo">`:'';
 const head=pic+`<h2>${esc(d.name)}</h2><p>${esc(d.title)}</p><p>${esc(d.contact)}</p>${linksHtml(d)}`;
 const side=['skills','education','extra'];
 $('paper').className=d.tpl;
@@ -33,8 +35,8 @@ $('tpl').value=d.tpl;
 $('prof').innerHTML=store.list.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');$('prof').value=current().id;$('pname').value=current().label}
 const redraw=()=>{const open=[...document.querySelectorAll('details[open]')].map(x=>x.dataset.id);save();build(open);render()};
 $('form').oninput=e=>{if(e.target.id==='newsec')return;if(e.target.id==='lstyle'){d.linkStyle=e.target.value;save();render();return}const lk=e.target.dataset.link;if(lk){d.links[lk]=e.target.value;save();render();return}const tk=e.target.dataset.title;if(tk){d.titles[tk]=e.target.value;save();render();return}const {k,i,f}=e.target.dataset;if(f)d[k][i][f]=e.target.value;else d[k]=e.target.value;save();render()};
-let pending='';
-const twice=(el,key)=>{if(pending===key){pending='';return true}pending=key;el.textContent='Click again to delete';return false};
+let pending='',pendTimer=null;
+const twice=(el,key,msg='Click again to confirm')=>{if(pending===key){pending='';clearTimeout(pendTimer);return true}pending=key;const orig=el.textContent;el.textContent=msg;clearTimeout(pendTimer);pendTimer=setTimeout(()=>{if(pending===key){pending='';el.textContent=orig}},5000);return false};
 $('form').onclick=e=>{const t=e.target,{up,down,hide,add,del,eup,i}=t.dataset,k=up||down||hide;
 const {section,drop}=t.dataset;
 if(section){const id='c_'+uid();d.titles[id]=$('newsec').value;d[id]='';d.order.push(id);save();build([id]);render();return}
@@ -45,7 +47,7 @@ else if(del){if(!twice(t,del+i))return;d[del].splice(+i,1)}
 else if(hide)d.hide=d.hide.includes(k)?d.hide.filter(x=>x!==k):[...d.hide,k];
 else if(k){const a=d.order.indexOf(k),b=a+(up?-1:1);if(b<0||b>=d.order.length)return;[d.order[a],d.order[b]]=[d.order[b],d.order[a]]}
 else return;redraw()};
-const open_=p=>{store.active=p.id;d=p.data;pending='';$('delp').textContent='Delete profile';save();build();render()};
+const open_=p=>{store.active=p.id;d=p.data;pending='';$('delp').textContent='Delete profile';save();if(typeof syncUndoOwner==='function')syncUndoOwner();build();render()};
 $('prof').onchange=e=>open_(store.list.find(p=>p.id===e.target.value));
 $('pname').onchange=e=>{current().label=e.target.value.trim()||'Untitled';redraw()};
 $('newp').onclick=()=>{const p=profile(current().label+' copy',JSON.parse(JSON.stringify(d)));store.list.push(p);open_(p)};
@@ -82,8 +84,23 @@ $('texedit').onclick=()=>run(async()=>{if(!await pdfReady())return;const tex=mak
 $('bak').onclick=()=>run(()=>give('json',new Blob([JSON.stringify({version:2,...store},null,2)],{type:'application/json'})));
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-try{const x=JSON.parse(await f.text());const items=(x.list||[{label:'Restored resume',data:x}]).map(p=>profile(String(p.label),clean(p.data)));
-if(!items.length)throw 0;store.list.push(...items);open_(items[0]);say(items.length+' profile(s) added from the backup.')}catch(err){say('That file is not a valid CVForge backup. Nothing was changed.')}};
+try{
+  if(f.size>5*1024*1024)throw new Error('File is larger than 5 MB.');
+  const x=JSON.parse(await f.text());
+  if(!x||typeof x!=='object'||Array.isArray(x))throw new Error('Root must be a JSON object.');
+  const isResumeObj=o=>o&&typeof o==='object'&&!Array.isArray(o)&&['name','title','contact','summary','skills','work','projects','education','order','tpl'].some(k=>k in o);
+  let rawItems;
+  if('list' in x){
+    if(!Array.isArray(x.list)||!x.list.length)throw new Error('Backup list is empty.');
+    rawItems=x.list.map(p=>{if(!p||typeof p!=='object'||!isResumeObj(p.data))throw new Error('Malformed profile entry.');return {label:typeof p.label==='string'&&p.label.trim()?p.label.trim().slice(0,80):'Restored resume',data:p.data}});
+  }else if(isResumeObj(x)){
+    rawItems=[{label:typeof x.name==='string'&&x.name.trim()?x.name.trim().slice(0,80):'Restored resume',data:x}];
+  }else{
+    throw new Error('Unrecognized backup format.');
+  }
+  const items=rawItems.map(p=>{const cd=clean(p.data);if(cd.photo&&!safePhoto(cd.photo))cd.photo='';return profile(p.label,cd)});
+  store.list.push(...items);open_(items[0]);say(items.length+' profile(s) restored from backup.');
+}catch(err){say('Invalid CVForge backup file. Nothing was changed.')}};
 build();render();
 
 if(locked)say('Saved data could not be read, so auto-save is off to protect it.');

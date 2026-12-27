@@ -17,16 +17,42 @@ if(!skip&&seen&&!forced&&!store_('cvforge-intro'))tour();
 if(!skip&&(forced||!seen)){document.body.insertAdjacentHTML('beforeend',`<div id="splash" role="status" aria-label="Loading CVForge">${LOGO}<strong>CVForge</strong><span>Build Your Career. Present Your Potential.</span><div class="bar"><i></i></div><small>${CREDIT}</small></div>`);
 let done=false;const end=()=>{if(done)return;done=true;$('splash').classList.add('out');setTimeout(()=>{$('splash').remove();if(forced||!store_('cvforge-intro'))tour()},350)};
 $('splash').onclick=end;setTimeout(end,1900)}
-// Mobile dock
-document.body.insertAdjacentHTML('beforeend',`<nav id="dock" aria-label="Quick actions"><button data-nav="home">${ICON.home}Home</button><button data-nav="dashboard">${ICON.file}Resumes</button><button data-nav="templates">${ICON.layers}Templates</button><button id="dockx">${ICON.down}Export</button></nav>`);
-$('dock').insertBefore($('tab'),$('dockx'));
-$('dockx').onclick=()=>{document.body.classList.add('exporting');$('export').open=true};
-$('export').addEventListener('toggle',()=>{if(!$('export').open)document.body.classList.remove('exporting')});
+// Mobile dock (44px+ touch targets)
+document.body.insertAdjacentHTML('beforeend',`<nav id="dock" aria-label="Quick actions">
+  <button data-nav="home">${ICON.home}<span>Home</span></button>
+  <button data-nav="dashboard">${ICON.grid}<span>Overview</span></button>
+  <button data-nav="resumes">${ICON.file}<span>Resumes</span></button>
+  <button data-nav="templates">${ICON.layers}<span>Templates</span></button>
+  <button id="dockx">${ICON.down}<span>Export</span></button>
+</nav>`);
+const tabBtn=$('tab');
+tabBtn.innerHTML=`${ICON.eye}<span>Preview</span>`;
+$('dock').insertBefore(tabBtn,$('dockx'));
+tabBtn.addEventListener('click',()=>{
+  const pv=document.body.classList.contains('pv');
+  tabBtn.innerHTML=pv?`${ICON.edit}<span>Edit</span>`:`${ICON.eye}<span>Preview</span>`;
+});
+const openExportModal=()=>{
+  if(document.body.dataset.view!=='editor'){
+    document.body.classList.add('exporting');
+    $('export').open=true;
+    return;
+  }
+  $('export').open=true;
+};
+$('dockx').onclick=openExportModal;
 // Section shortcuts and progress
-function chips(){if(form.querySelector('#chips'))return;const list=[...form.querySelectorAll('details[data-id]')];if(!list.length)return;
-const c=report(d).cats.find(x=>x.name==='Completeness'),pct=Math.round(100*c.got/c.max);
-form.insertAdjacentHTML('afterbegin',`<div id="chips"><div class="meter" role="progressbar" aria-label="Resume completeness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct}% complete</span><div class="strip">${list.map(x=>`<button data-jump="${x.dataset.id}">${esc(x.querySelector('summary').textContent.replace(' (hidden)',''))}</button>`).join('')}</div></div>`)}
+function chips(){
+  if(form.querySelector('#chips'))return;
+  const list=[...form.querySelectorAll('details[data-id]')];if(!list.length)return;
+  const c=report(d).cats.find(x=>x.name==='Completeness'),pct=Math.round(100*c.got/c.max);
+  form.insertAdjacentHTML('afterbegin',`<div id="chips"><div class="chips-hd"><b>Sections</b><span>${pct}%</span></div><div class="meter" role="progressbar" aria-label="Resume completeness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="strip">${list.map(x=>`<button data-jump="${x.dataset.id}">${esc(x.querySelector('summary').textContent.replace(' (hidden)',''))}</button>`).join('')}</div></div>`);
+}
 new MutationObserver(chips).observe(form,{childList:true});chips();
 const only=el=>{for(const x of form.querySelectorAll('details[open]'))if(x!==el&&!el.contains(x))x.open=false};
-form.addEventListener('click',e=>{const jump=e.target.closest('[data-jump]');if(jump){const el=form.querySelector(`details[data-id="${jump.dataset.jump}"]`);el.open=true;only(el);el.scrollIntoView({behavior:'smooth',block:'start'});return}
-const s=e.target.closest('summary');if(s&&matchMedia('(max-width:800px)').matches)setTimeout(()=>{if(s.parentElement.open)only(s.parentElement)},0)});
+form.addEventListener('click',e=>{
+  const jump=e.target.closest('[data-jump]');
+  if(jump){const el=form.querySelector(`details[data-id="${jump.dataset.jump}"]`);el.open=true;only(el);el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const s=e.target.closest('summary');
+  if(s&&matchMedia('(max-width:800px)').matches)setTimeout(()=>{if(s.parentElement.open)only(s.parentElement)},0);
+});

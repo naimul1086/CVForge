@@ -25,13 +25,33 @@ function addStack(names,only){const rows=d.skills.split('\n').filter(l=>l.trim()
 const have=new Set(rows.flatMap(r=>r[1]).map(x=>x.toLowerCase()));
 for(const name of names)for(const [cat,list] of stackOf(name)){if(only&&cat!==only)continue;const fresh=list.filter(x=>!have.has(x.toLowerCase()));if(!fresh.length)continue;fresh.forEach(x=>have.add(x.toLowerCase()));let row=rows.find(r=>r[0].toLowerCase()===cat.toLowerCase());if(!row)rows.push(row=[cat,[]]);row[1].push(...fresh)}
 d.skills=rows.map(([c,v])=>(c?c+': ':'')+v.join(', ')).join('\n')}
-function quick(){const names=rolesFor(),key=names.join('|');
-for(const id of ['summary','skills']){const sect=form.querySelector(`details[data-id=${id}]`);if(!sect)continue;let box=sect.querySelector('.ready');if(box?.dataset.key===key)continue;box?.remove();
-box=document.createElement('div');box.className='ready';box.dataset.key=key;
-const pick=`<label>Ready-made for job<select data-ready-role aria-label="Job for suggestions"><option value="">${names.length?esc(names.join(' + ')):'Choose a job'}</option>${Object.keys(JOBS).map(n=>`<option>${n}</option>`).join('')}</select></label>`;
-box.innerHTML=pick+(!names.length?'':id==='summary'?readySummaries(names).map((s,i)=>`<p class="idea">${esc(s)}</p><button data-ready="summary" data-i="${i}">Use summary ${i+1}</button>`).join('')+'<p class="hint">Edit it so every word is true for you.</p>'
-:names.map(n=>stackOf(n).map(([c,l])=>`<p class="idea"><b>${esc(c)}:</b> ${esc(l.join(', '))}</p>`).join('')).join('')+'<div class="row"><button class="on" data-ready="stack">Add this whole stack</button></div><p class="hint">Then remove anything you do not know.</p>');
-sect.querySelector('summary').after(box)}}
+const readyOpen=new Set();
+function quick(){
+  const names=rolesFor(),key=names.join('|');
+  for(const id of ['summary','skills']){
+    const sect=form.querySelector(`details[data-id=${id}]`);if(!sect)continue;
+    let box=sect.querySelector('.ready');
+    const isOpen=readyOpen.has(id);
+    if(box?.dataset.key===key&&box.dataset.open===String(isOpen))continue;
+    box?.remove();
+    box=document.createElement('div');box.className='ready';box.dataset.key=key;box.dataset.open=String(isOpen);
+    const tipIcon=typeof ICON!=='undefined'&&ICON.tip?ICON.tip:'';
+    const roleTag=names.length?`<span class="sug-role">${esc(names.join(' + '))}</span>`:'';
+    const toggle=`<button type="button" class="sug-toggle" data-sug-toggle="${id}" aria-expanded="${isOpen}">${tipIcon}<span>${isOpen?'Hide suggestions':'Show suggestions'}</span>${roleTag}</button>`;
+    const pick=`<label>Ready-made for job<select data-ready-role aria-label="Job for suggestions"><option value="">${names.length?esc(names.join(' + ')):'Choose a job'}</option>${Object.keys(JOBS).map(n=>`<option>${n}</option>`).join('')}</select></label>`;
+    const body=pick+(!names.length?'<p class="hint">Pick a job above to see ready-made suggestions.</p>':id==='summary'?readySummaries(names).map((s,i)=>`<p class="idea">${esc(s)}</p><button type="button" data-ready="summary" data-i="${i}">Use summary ${i+1}</button>`).join('')+'<p class="hint">Edit it so every word is true for you.</p>'
+      :names.map(n=>stackOf(n).map(([c,l])=>`<p class="idea"><b>${esc(c)}:</b> ${esc(l.join(', '))}</p>`).join('')).join('')+'<div class="row"><button type="button" class="on" data-ready="stack">Add this whole stack</button></div><p class="hint">Then remove anything you do not know.</p>');
+    box.innerHTML=toggle+(isOpen?`<div class="sug-body">${body}</div>`:'');
+    sect.querySelector('summary').after(box);
+  }
+}
 new MutationObserver(quick).observe(form,{childList:true});quick();
-form.addEventListener('input',e=>{if(e.target.matches('[data-ready-role]')){e.stopPropagation();if(!e.target.value)return;picked.clear();picked.add(e.target.value);build(['summary','skills'].filter(x=>form.querySelector(`[data-id=${x}]`)?.open));render()}else if(e.target.dataset.k==='title'){picked.clear();setTimeout(quick,0)}},true);
-form.addEventListener('click',e=>{const t=e.target.closest('[data-ready]');if(!t)return;const names=rolesFor();if(t.dataset.ready==='stack')addStack(names);else d.summary=readySummaries(names)[+t.dataset.i];redraw();say('Added. Edit it so it matches your real experience.')});
+form.addEventListener('input',e=>{if(e.target.matches('[data-ready-role]')){e.stopPropagation();if(!e.target.value)return;picked.clear();picked.add(e.target.value);readyOpen.add('summary');readyOpen.add('skills');build(['summary','skills'].filter(x=>form.querySelector(`[data-id=${x}]`)?.open));render()}else if(e.target.dataset.k==='title'){picked.clear();setTimeout(quick,0)}},true);
+form.addEventListener('click',e=>{
+  const tg=e.target.closest('[data-sug-toggle]');
+  if(tg){const id=tg.dataset.sugToggle;readyOpen.has(id)?readyOpen.delete(id):readyOpen.add(id);quick();return}
+  const t=e.target.closest('[data-ready]');if(!t)return;
+  const names=rolesFor();
+  if(t.dataset.ready==='stack')addStack(names);else d.summary=readySummaries(names)[+t.dataset.i];
+  redraw();say('Added. Edit it so it matches your real experience.');
+});

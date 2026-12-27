@@ -1,8 +1,12 @@
 // Toasts, mobile menu, export menu, skill categories and input warnings
 let toastTimer;
 new MutationObserver(()=>{const m=$('msg');m.classList.toggle('show',!!m.textContent);clearTimeout(toastTimer);toastTimer=setTimeout(()=>m.classList.remove('show'),5000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
-document.querySelector('header h1').insertAdjacentHTML('afterend','<button id="menu" aria-expanded="false">Menu</button>');
-$('menu').onclick=()=>$('menu').setAttribute('aria-expanded',document.querySelector('header').classList.toggle('open'));
+document.querySelector('header h1').insertAdjacentHTML('afterend',`<button id="menu" aria-expanded="false" aria-label="Toggle menu">${ICON.menu}</button>`);
+$('menu').onclick=()=>{
+  const open=document.querySelector('header').classList.toggle('open');
+  $('menu').setAttribute('aria-expanded',open);
+  $('menu').innerHTML=open?ICON.close:ICON.menu;
+};
 const exportBox=document.querySelector('header details');
 exportBox.insertAdjacentHTML('beforeend',(window.claude?'':'<button id="openpdf">Open PDF to print</button>')+'<p class="hint"><b>PDF</b>: ready to send. <b>LaTeX exact layout</b>: looks like the PDF. <b>LaTeX editable</b>: clean source you can change. <b>DOCX</b>: edit in Word. <b>HTML</b>: view in a browser. <b>TXT</b>: paste into forms. <b>JSON</b>: your backup.</p>');
 if($('openpdf'))$('openpdf').onclick=()=>run(async()=>{if(await pdfReady())window.open(URL.createObjectURL(makePdf(jspdf.jsPDF,d).output('blob')),'_blank')});
@@ -23,5 +27,5 @@ for(const [k,v] of Object.entries(d.links))if(v.trim()&&!ok.includes(k))out.push
 for(const w of d.work){const a=Date.parse('1 '+w.start),b=Date.parse('1 '+w.end);if(a>b)out.push(`${w.role||'A job'}: the end date is before the start date.`)}
 const html=out.map(x=>`<p>${esc(x)}</p>`).join('');if($('warn').innerHTML!==html)$('warn').innerHTML=html}
 for(const ev of ['input','click','change'])document.addEventListener(ev,()=>setTimeout(warnings,0),true);warnings();
-document.addEventListener('pointerdown',e=>{if(!exportBox.contains(e.target))exportBox.open=false});
-exportBox.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')setTimeout(()=>exportBox.open=false,0)});
+document.addEventListener('pointerdown',e=>{if(!exportBox.contains(e.target)&&!e.target.closest('#dockx,[data-side=export]'))exportBox.open=false});
+exportBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='exclose')setTimeout(()=>exportBox.open=false,0)});

@@ -9,7 +9,7 @@ const skills=has('skills')?d.skills.split('\n').flatMap(l=>l.replace(/^[^:]*:/,'
 const title=d.title.toLowerCase().split(/\W+/).filter(w=>w.length>3),body=((has('summary')?d.summary:'')+' '+(has('skills')?d.skills:'')).toLowerCase();
 const n=words(has('summary')?d.summary:'');
 return [
-['Formatting',12,d.tpl!=='visual','High','template','A two-column layout is selected.','Choose Classic or Compact for online applications.'],
+['Formatting',12,!!all.trim()&&d.tpl!=='visual','High','template',all.trim()?'A two-column layout is selected.':'Your resume is empty.','Choose a single-column template and add your details.'],
 ['Formatting',10,!!all.trim()&&dates.every(x=>/^(present|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4})$/i.test(x.trim())),'Medium','work','Some job dates are not in month and year form.','Write dates like Jan 2025, or Present.'],
 ['Formatting',8,!!all.trim()&&!/\p{Extended_Pictographic}|[★☆●■◆▶✓✔]/u.test(all+' '+linkList(d).map(l=>l.url).join(' ')),'Medium','summary','Emoji or decorative symbols are used.','Replace them with plain text.'],
 ['Completeness',3,!!d.name.trim(),'High','personal','Your name is missing.','Add your full name.'],
