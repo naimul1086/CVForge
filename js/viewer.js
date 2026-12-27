@@ -20,7 +20,7 @@ $('theme').addEventListener('click',()=>{try{localStorage.setItem('cvforge-theme
 const clearButton=()=>{if(document.body.dataset.view==='dashboard'&&!$('clear'))$('site').insertAdjacentHTML('beforeend','<div class="row"><button id="clear">Clear all data in this browser</button></div>')};
 new MutationObserver(clearButton).observe($('site'),{childList:true});clearButton();
 $('site').addEventListener('click',e=>{if(e.target.id!=='clear'||!twice(e.target,'clear'))return;locked=true;
-try{['cvforge-profiles','cvforge-preview','cvforge-theme','cvforge-intro'].forEach(k=>localStorage.removeItem(k))}catch(err){}location.reload()});
+try{['cvforge-profiles','cvforge-preview','cvforge-theme','cvforge-intro','cvforge-lastexport','cvforge-default-tpl'].forEach(k=>localStorage.removeItem(k))}catch(err){}location.reload()});
 fit();
 function marks(){for(const [v,on] of [['exact',exactView||d.design.onepage],['one',d.design.onepage]]){const b=document.querySelector(`[data-view=${v}]`);b.classList.toggle('on',!!on);if(v==='one')b.textContent='Fit to 1 page: '+(on?'On':'Off');b.setAttribute('aria-pressed',!!on)}}
 for(const ev of ['click','change'])document.addEventListener(ev,()=>setTimeout(marks,0));marks();

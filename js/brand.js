@@ -18,7 +18,7 @@ if(!skip&&(forced||!seen)){document.body.insertAdjacentHTML('beforeend',`<div id
 let done=false;const end=()=>{if(done)return;done=true;$('splash').classList.add('out');setTimeout(()=>{$('splash').remove();if(forced||!store_('cvforge-intro'))tour()},350)};
 $('splash').onclick=end;setTimeout(end,1900)}
 // Mobile dock
-document.body.insertAdjacentHTML('beforeend','<nav id="dock" aria-label="Quick actions"><button data-nav="home"><em>⌂</em>Home</button><button data-nav="dashboard"><em>▤</em>Resumes</button><button data-nav="templates"><em>▦</em>Templates</button><button id="dockx"><em>⇩</em>Export</button></nav>');
+document.body.insertAdjacentHTML('beforeend',`<nav id="dock" aria-label="Quick actions"><button data-nav="home">${ICON.home}Home</button><button data-nav="dashboard">${ICON.file}Resumes</button><button data-nav="templates">${ICON.layers}Templates</button><button id="dockx">${ICON.down}Export</button></nav>`);
 $('dock').insertBefore($('tab'),$('dockx'));
 $('dockx').onclick=()=>{document.body.classList.add('exporting');$('export').open=true};
 $('export').addEventListener('toggle',()=>{if(!$('export').open)document.body.classList.remove('exporting')});
@@ -27,11 +27,6 @@ function chips(){if(form.querySelector('#chips'))return;const list=[...form.quer
 const c=report(d).cats.find(x=>x.name==='Completeness'),pct=Math.round(100*c.got/c.max);
 form.insertAdjacentHTML('afterbegin',`<div id="chips"><div class="meter" role="progressbar" aria-label="Resume completeness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct}% complete</span><div class="strip">${list.map(x=>`<button data-jump="${x.dataset.id}">${esc(x.querySelector('summary').textContent.replace(' (hidden)',''))}</button>`).join('')}</div></div>`)}
 new MutationObserver(chips).observe(form,{childList:true});chips();
-const only=el=>{if(matchMedia('(max-width:800px)').matches)for(const x of form.querySelectorAll('details[open]'))if(x!==el&&!el.contains(x))x.open=false};
+const only=el=>{for(const x of form.querySelectorAll('details[open]'))if(x!==el&&!el.contains(x))x.open=false};
 form.addEventListener('click',e=>{const jump=e.target.closest('[data-jump]');if(jump){const el=form.querySelector(`details[data-id="${jump.dataset.jump}"]`);el.open=true;only(el);el.scrollIntoView({behavior:'smooth',block:'start'});return}
-const s=e.target.closest('summary');if(s)setTimeout(()=>{if(s.parentElement.open)only(s.parentElement)},0)});
-// Landing page extras
-function dress(){const hero=$('site').querySelector('.hero');if(!hero||hero.querySelector('.stats'))return;
-hero.insertAdjacentHTML('afterbegin',`<div class="herologo">${LOGO}</div>`);
-hero.insertAdjacentHTML('beforeend',`<ul class="stats"><li><b>24</b>templates</li><li><b>32</b>jobs with suggestions</li><li><b>7</b>export options</li></ul><div class="mock" aria-hidden="true"><div class="sheetm"><b></b><i></i><i></i><s></s><i></i><i></i><i></i><s></s><i></i><i></i></div><span class="pill p1">✓ ATS friendly</span><span class="pill p2">1 page fit</span><span class="pill p3">PDF · DOCX · LaTeX</span></div><p class="by">${CREDIT}</p>`)}
-new MutationObserver(dress).observe($('site'),{childList:true});dress();
+const s=e.target.closest('summary');if(s&&matchMedia('(max-width:800px)').matches)setTimeout(()=>{if(s.parentElement.open)only(s.parentElement)},0)});
