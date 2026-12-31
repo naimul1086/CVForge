@@ -3,13 +3,17 @@ function blocks(d){const out=[['name',d.name],['p',d.title],['p',d.contact],['li
 for(const k of d.order){if(d.hide.includes(k)||!val(d,k).trim())continue;out.push(['h',label(d,k)]);
 for(const l of val(d,k).split('\n')){const s=l.trim();if(!s)continue;/^[-•]\s*/.test(s)?out.push(['li',s.replace(/^[-•]\s*/,'')]):out.push([s.startsWith('## ')?'b':'p',s.replace(/^## /,'')])}}
 return out.filter(x=>x[1].trim())}
+function formatGrade(e){const raw=(e.gpa||'').trim();if(!raw)return '';if(/^(c?gpa)\s*:/i.test(raw))return raw;return (e.gpaType==='CGPA'?'CGPA':'GPA')+': '+raw}
+const stripBold=s=>String(s||'').replace(/\*\*([^*\n]+)\*\*/g,'$1');
+const normDash=s=>String(s||'').replace(/\s--\s/g,' – ');
 function val(d,k){if(!Array.isArray(d[k]))return d[k];return d[k].map(e=>{const f=shape[k].map(x=>x[0]);
 const dates=[e.start,e.end,e.year].filter(Boolean).join(' – ');
-const head=[...f.filter(x=>x!=='start'&&x!=='end'&&x!=='year').map(x=>x==='gpa'&&e[x]?'GPA: '+e[x]:e[x])].filter(Boolean).join(' | ')+(dates?'\t'+dates:'');
+const head=[...f.filter(x=>x!=='start'&&x!=='end'&&x!=='year'&&x!=='gpaType').map(x=>x==='gpa'?formatGrade(e):e[x])].filter(Boolean).join(' | ')+(dates?'\t'+dates:'');
 return [head&&'## '+head,...e.bullets.split('\n').filter(b=>b.trim()).map(b=>'- '+b.trim().replace(/^[-•]\s*/,''))].filter(Boolean).join('\n')}).join('\n')}
 
 function label(d,k){return d.titles[k]||names[k]||'Section'}
 const STYLE=Object.fromEntries(`classic|111111|rule|left|
+navyserif|163a5f|rule|left|serif caps exacttex
 software|1f3a68|rule|left|caps right
 minimal|6b6b6b|plain|left|caps
 compact|222222|band|left|small right

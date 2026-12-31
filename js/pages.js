@@ -57,7 +57,7 @@ const FAQ=[
 
 const HERO_SLIDES=[
   {tag:'Create Resume',title:'Write once, edit live in real time',desc:'Structured editor with section shortcuts, undo/redo and instant A4 preview.',cta:'Create My Resume',act:'data-new="blank"',kind:'editor'},
-  {tag:'24 Templates',title:'Switch layouts without retyping',desc:'ATS-friendly single-column, academic, executive, Bangladesh CV and two-column styles.',cta:'Explore Templates',act:'data-nav="templates"',kind:'templates'},
+  {tag:'25 Templates',title:'Switch layouts without retyping',desc:'ATS-friendly single-column, academic, executive, Bangladesh CV and two-column styles.',cta:'Explore Templates',act:'data-nav="templates"',kind:'templates'},
   {tag:'ATS Checker',title:'Spot gaps before you apply',desc:'Rule-based formatting checks and local job description keyword matching.',cta:'Open ATS Checker',act:'data-nav="ats"',kind:'ats'},
   {tag:'Export Anywhere',title:'Download crisp print-ready files',desc:'PDF, DOCX, LaTeX (exact & editable), HTML, TXT and full JSON backups.',cta:'Start with a sample',act:'data-new="sample"',kind:'export'}
 ];
@@ -82,7 +82,7 @@ function landing(){
     <div class="htext">
       <p class="eyebrow">Free · No sign-up · Browser-only</p>
       <h1>Build a <em>Resume</em> That Gets You Hired.</h1>
-      <p class="hero-desc">Create crisp, ATS-ready resumes with 24 real layouts, rule-based formatting checks, and total control over every word.</p>
+      <p class="hero-desc">Create crisp, ATS-ready resumes with 25 real layouts, rule-based formatting checks, and total control over every word.</p>
       <div class="row hero-cta">
         <button class="on cta-primary" data-new="blank"><span>Create My Resume</span>${ICON.right}</button>
         <button class="cta-ghost" data-nav="templates">${ICON.layers}<span>Browse Templates</span></button>
@@ -121,7 +121,7 @@ function landing(){
     <p class="sub">Designed to stay fast, private and easy to edit on both desktop and phone.</p>
     <div class="cards">${[
       ['file','Ready-made starting points','Summaries and skill sets for 32 jobs. Nothing is added until you click.'],
-      ['layers','24 templates','Switch layouts at any time without retyping a single line.'],
+      ['layers','25 templates','Switch layouts at any time without retyping a single line.'],
       ['check','Fit and check','Fit to one page, ATS rule checks and job description matching.'],
       ['down','Real exports','PDF, DOCX, LaTeX, HTML, TXT and full JSON backup.'],
       ['grid','Multiple resumes','Keep tailored versions organized for every role.'],

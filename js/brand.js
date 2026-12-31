@@ -5,7 +5,7 @@ head.querySelector('h1').innerHTML=LOGO+'<span>CVForge<small>by Naimul Islam</sm
 document.body.insertAdjacentHTML('beforeend',`<footer id="credit">CVForge · ${CREDIT}</footer>`);
 const store_=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // First-run tour
-const SLIDES=[['Build a resume that reads well','Pick your job and get ready-made summaries and skills to start from.'],['24 templates, live preview','Change the look at any time. Your details stay the same.'],['Check, fit and download','Match a job post, fit to one page, then save PDF, Word or LaTeX.'],['Your data stays with you','Resumes are saved in this browser. Nothing is uploaded.']];
+const SLIDES=[['Build a resume that reads well','Pick your job and get ready-made summaries and skills to start from.'],['25 templates, live preview','Change the look at any time. Your details stay the same.'],['Check, fit and download','Match a job post, fit to one page, then save PDF, Word or LaTeX.'],['Your data stays with you','Resumes are saved in this browser. Nothing is uploaded.']];
 let step=0;
 function tour(){document.body.insertAdjacentHTML('beforeend','<dialog id="tour" aria-label="Welcome tour"></dialog>');const box=$('tour');
 const draw=()=>{const [t,p]=SLIDES[step],last=step===SLIDES.length-1;box.innerHTML=`<div class="art a${step}">${LOGO}<i></i><i></i><i></i></div><h2>${t}</h2><p>${p}</p><div class="dots">${SLIDES.map((_,i)=>`<b class="${i===step?'now':''}"></b>`).join('')}</div><div class="row"><button data-t="skip">Skip</button><button class="on" data-t="next">${last?'Get started':'Next'}</button></div><small>${CREDIT}</small>`;box.querySelector('[data-t=next]').focus()};

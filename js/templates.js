@@ -1,5 +1,6 @@
 // id|name|best for|tags|flags|section order
 const TEMPLATES=`classic|Classic Professional|Any role|Experienced|rule|
+navyserif|Classic Navy Serif|Software, Backend & Android (LaTeX)|Software Engineer,Backend,Android,Entry Level,Academic|serif caps rule|summary,skills,projects,education,work
 software|Software Engineer Standard|Software engineers|Software Engineer,QA,DevOps|rule caps|summary,skills,work,projects,education
 minimal|Modern Minimal|A clean, quiet look|Minimal,Modern||
 compact|Technical Compact|Long skill and project lists|Software Engineer,DevOps,QA|small caps norule|
@@ -23,7 +24,7 @@ teacher|Teacher CV|School and college teaching|Bangladesh,Education|summary,educ
 moderator|Moderator and Support CV|Page moderation and support|Bangladesh,General|summary,skills,work,education,extra
 trainee|Trainee and Intern CV|Freshers and trainees|Bangladesh,Entry Level,General|summary,education,skills,work,extra
 visual|Clean Modern Two-Column|Direct sharing with people|Modern|rule|`.split('\n').map(l=>{const parts=l.split('|'),[id,name,best,tags]=parts,flags=parts.length>5?parts[4]:'',order=parts.length>4?parts.at(-1):'';return{id,name,best,tags:tags.split(','),flags:flags.split(' ').filter(Boolean),order:order?order.split(','):[]}});
-const FEATURED_IDS=['software','classic','graduate','bdgeneral'];
+const FEATURED_IDS=['navyserif','software','classic','graduate'];
 const getFavs=()=>{try{const v=JSON.parse(localStorage.getItem('cvforge-favs')||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
 const saveFavs=arr=>{try{localStorage.setItem('cvforge-favs',JSON.stringify(arr))}catch(e){}};
 const isFav=id=>getFavs().includes(id);

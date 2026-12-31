@@ -383,13 +383,13 @@ document.addEventListener('pointerdown',e=>{
 
 // Gallery: category chips and grid or list view (contained, no page horizontal overflow)
 const CATS={
-  Professional:['classic','software','experienced','bigtech','impact','bdgeneral'],
+  Professional:['classic','navyserif','software','experienced','bigtech','impact','bdgeneral'],
   Modern:['minimal','fullstack','visual','ailab'],
-  Minimal:['minimal','classic','ailab'],
+  Minimal:['minimal','classic','navyserif','ailab'],
   Creative:['visual','project','frontend'],
-  Academic:['academic','research'],
+  Academic:['academic','research','navyserif'],
   Executive:['executive','experienced'],
-  Technology:['software','compact','backend','fullstack','frontend','android','bigtech','project'],
+  Technology:['navyserif','software','compact','backend','fullstack','frontend','android','bigtech','project'],
   Bangladesh:['bdgeneral','nurse','doctor','teacher','moderator','trainee']
 };
 for(const t of TEMPLATES)for(const [c,ids] of Object.entries(CATS))if(ids.includes(t.id)&&!t.tags.includes(c))t.tags.push(c);
